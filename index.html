@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Price Quotation Form</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E2DDD4;
+    --text: #1A1814;
+    --muted: #7A756C;
+    --accent: #2D5A3D;
+    --accent-light: #EAF3DE;
+    --accent-mid: #3B6D11;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── ADMIN VIEW ── */
+  #admin-view {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── SUPPLIER VIEW ── */
+  #supplier-view {
+    display: none;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── LANDING ── */
+  #landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    gap: 1rem;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .brand {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .tagline {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+  }
+
+  .landing-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn:hover { background: var(--bg); border-color: #C5BFB4; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #234A32; border-color: #234A32; }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  .btn-danger:hover { background: #7A2020; border-color: #7A2020; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── HEADER BAR ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+
+  /* ── FORM ELEMENTS ── */
+  label.field-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.35rem;
+  }
+
+  input[type="text"], input[type="number"], input[type="password"] {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input:focus { border-color: var(--accent); background: #fff; }
+
+  /* ── ITEMS TABLE ── */
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  .items-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.4rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .items-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #F0EDE7;
+    vertical-align: middle;
+  }
+
+  .items-table tr:last-child td { border-bottom: none; }
+
+  .items-table input[type="number"] {
+    background: var(--bg);
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  /* ── TOTAL ROW ── */
+  .total-row {
+    background: var(--accent-light);
+    border-top: 1.5px solid var(--border);
+  }
+
+  .total-row td {
+    font-weight: 500;
+    color: var(--accent-mid);
+    border-bottom: none !important;
+  }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent-mid);
+  }
+
+  .badge-amber {
+    background: var(--amber-light);
+    color: var(--amber);
+  }
+
+  .badge-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+  }
+
+  /* ── ADMIN SUBMISSIONS TABLE ── */
+  .sub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .sub-table th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .sub-table td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #F0EDE7;
+    vertical-align: top;
+  }
+
+  .sub-table tr:hover td { background: #FAFAF7; }
+
+  /* ── NOTICE BOXES ── */
+  .notice {
+    font-size: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    background: var(--amber-light);
+    color: var(--amber);
+    border-left: 3px solid #EF9F27;
+  }
+
+  .notice-green {
+    background: var(--accent-light);
+    color: var(--accent-mid);
+    border-left-color: var(--accent);
+  }
+
+  .notice-red {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-left: 3px solid #E24B4A;
+  }
+
+  /* ── MODAL OVERLAY ── */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 2rem;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  }
+
+  .modal-box h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .modal-box p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  .modal-btns { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+  .admin-edit-link {
+    font-size: 0.8rem;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .items-table th:nth-child(3),
+    .items-table td:nth-child(3) { display: none; }
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+  #setup-notice {
+    font-size: 0.8rem;
+    background: var(--amber-light);
+    color: var(--amber);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .items-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .item-chip {
+    font-size: 0.78rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    color: var(--muted);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="brand">QuotaForm</div>
+  <div class="tagline">Sealed supplier quotation system</div>
+  <div class="landing-btns">
+    <button class="btn btn-primary" onclick="showSupplierLogin()">Supplier — Submit Quote</button>
+    <button class="btn" onclick="showAdminLogin()">Admin — View All Quotes</button>
+  </div>
+</div>
+
+<!-- MODAL OVERLAY -->
+<div id="modal-overlay">
+  <div class="modal-box" id="modal-content"></div>
+</div>
+
+<!-- ADMIN VIEW -->
+<div id="admin-view">
+  <div id="setup-notice">
+    ⚠ Google Sheets integration not yet connected. Submissions are saved locally for now.
+    Replace <strong>GOOGLE_SCRIPT_URL</strong> in the source code to enable cloud sync.
+  </div>
+
+  <div class="page-header">
+    <div class="page-title">Admin Dashboard</div>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+      <button class="btn" onclick="openAddItem()">+ Add Item</button>
+      <button class="btn btn-danger" onclick="logout()">Log out</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:1rem 1.5rem;">
+    <div style="font-size:0.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem;">Shareable Supplier Link</div>
+    <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+      <code id="supplier-link-text" style="font-size:0.8rem;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:0.4rem 0.75rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);">Loading...</code>
+      <button class="btn" onclick="copyLink()">Copy link</button>
+    </div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:0.5rem;">Share this link with your suppliers. They just enter their name and prices — no code needed.</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:1rem;">Items Being Quoted</div>
+    <div class="items-grid" id="admin-items-list"></div>
+  </div>
+
+  <div class="card" style="padding:0;">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:0.8rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Supplier Submissions</div>
+      <span id="sub-count" class="badge">0 received</span>
+    </div>
+    <div id="submissions-area" style="overflow-x:auto;"></div>
+  </div>
+</div>
+
+<!-- SUPPLIER VIEW -->
+<div id="supplier-view">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Price Quotation</div>
+      <div style="font-size:0.85rem;color:var(--muted);margin-top:0.2rem;">Enter your name and prices, then submit.</div>
+    </div>
+    <button class="btn" onclick="logout()">Exit</button>
+  </div>
+
+  <div id="supplier-notice" class="notice" style="display:none;"></div>
+
+  <div class="card">
+    <div class="two-col" style="margin-bottom:1.25rem;">
+      <div>
+        <label class="field-label">Supplier Name</label>
+        <input type="text" id="s-supplier-name" placeholder="Your name or company name" />
+      </div>
+      <div>
+        <label class="field-label">Date of Submission</label>
+        <input type="date" id="s-date" />
+      </div>
+    </div>
+
+    <hr class="divider"/>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:55%;">Item</th>
+          <th style="width:30%;">Unit Price (₱)</th>
+          <th style="width:15%;">Qty</th>
+        </tr>
+      </thead>
+      <tbody id="supplier-items-body"></tbody>
+      <tfoot>
+        <tr class="total-row">
+          <td style="font-weight:500;">TOTAL</td>
+          <td id="supplier-total" style="font-weight:500;">₱0.00</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap;">
+    <input type="text" id="s-new-item-name" placeholder="Item name (e.g. USB Flash Drive)" style="flex:1;min-width:160px;" onkeydown="if(event.key==='Enter')addSupplierItem()" />
+    <button class="btn" onclick="addSupplierItem()" style="white-space:nowrap;">+ Add Item</button>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;justify-content:flex-end;flex-wrap:wrap;">
+    <button class="btn" id="s-clear-btn" onclick="clearSupplierForm()">Clear</button>
+    <button class="btn btn-primary" onclick="submitQuote()">Submit Quote</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONFIG — replace this URL with your Apps Script URL
+// ══════════════════════════════════════════════
+// Paste your Google Apps Script Web App URL below
+// Make sure your Apps Script uses e.parameter.data (FormData), not e.postData.contents
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec';
+
+// ── Default items (admin can add/remove) ──
+const DEFAULT_ITEMS = [
+  { name: 'A4 Bond Paper', qty: 1 },
+  { name: 'Ink 664', qty: 1 },
+  { name: 'PVC Cover', qty: 1 },
+  { name: 'Printer', qty: 1 },
+  { name: 'Laptop', qty: 1 },
+];
+
+const ADMIN_PASS = 'admin2024'; // Change this password
+
+// ── State ──
+let items = JSON.parse(localStorage.getItem('qf_items') || 'null') || DEFAULT_ITEMS;
+let submissions = JSON.parse(localStorage.getItem('qf_submissions') || '[]');
+let currentRole = null;
+let editingSubIndex = null;
+
+// ── Save helpers ──
+function saveItems() { localStorage.setItem('qf_items', JSON.stringify(items)); }
+function saveSubmissions() { localStorage.setItem('qf_submissions', JSON.stringify(submissions)); }
+
+// ──────────────────────────────────────────────
+//  NAVIGATION
+// ──────────────────────────────────────────────
+function showView(id) {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('admin-view').style.display = 'none';
+  document.getElementById('supplier-view').style.display = 'none';
+  document.getElementById(id).style.display = 'block';
+}
+
+function logout() {
+  currentRole = null;
+  editingSubIndex = null;
+  showView('landing');
+  document.getElementById('landing').style.display = 'flex';
+}
+
+// ──────────────────────────────────────────────
+//  MODAL
+// ──────────────────────────────────────────────
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ──────────────────────────────────────────────
+//  ADMIN LOGIN
+// ──────────────────────────────────────────────
+function showAdminLogin() {
+  openModal(`
+    <h3>Admin Login</h3>
+    <p>Enter your admin password to view all supplier quotes.</p>
+    <label class="field-label">Password</label>
+    <input type="password" id="admin-pass-input" placeholder="••••••••" style="margin-bottom:1.25rem;" onkeydown="if(event.key==='Enter')doAdminLogin()" />
+    <div id="admin-login-err" class="notice notice-red" style="display:none;margin-bottom:1rem;"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="doAdminLogin()">Login</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('admin-pass-input').focus(), 50);
+}
+
+function doAdminLogin() {
+  const val = document.getElementById('admin-pass-input').value;
+  if (val === ADMIN_PASS) {
+    closeModal();
+    currentRole = 'admin';
+    renderAdminView();
+    showView('admin-view');
+  } else {
+    const el = document.getElementById('admin-login-err');
+    el.style.display = 'block';
+    el.textContent = 'Incorrect password. Please try again.';
+  }
+}
+
+// ──────────────────────────────────────────────
+//  SUPPLIER — open form directly, no code needed
+// ──────────────────────────────────────────────
+function showSupplierLogin() {
+  currentRole = 'supplier';
+  editingSubIndex = null;
+  renderSupplierView();
+  showView('supplier-view');
+}
+
+// ──────────────────────────────────────────────
+//  ADMIN VIEW
+// ──────────────────────────────────────────────
+function renderAdminView() {
+  // Supplier link
+  const base = window.location.href.split('?')[0];
+  document.getElementById('supplier-link-text').textContent = base + '?role=supplier';
+
+  // Items list
+  const il = document.getElementById('admin-items-list');
+  il.innerHTML = items.map((item, i) =>
+    `<span class="item-chip">${item.name} <button onclick="removeItem(${i})" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:0.85rem;padding:0 0 0 4px;">✕</button></span>`
+  ).join('');
+
+  // Submissions table
+  renderSubmissionsTable();
+  document.getElementById('sub-count').textContent = submissions.length + ' received';
+}
+
+function renderSubmissionsTable() {
+  const area = document.getElementById('submissions-area');
+  if (submissions.length === 0) {
+    area.innerHTML = '<div class="empty-state">No submissions yet. Share the supplier link to get started.</div>';
+    return;
+  }
+
+  let html = `<table class="sub-table"><thead><tr>
+    <th>#</th><th>Supplier / Company</th><th>Date</th>`;
+  items.forEach(it => { html += `<th>${it.name}</th>`; });
+  html += `<th>Extra Items</th><th>Total</th><th></th></tr></thead><tbody>`;
+
+  submissions.forEach((sub, i) => {
+    let total = 0;
+    html += `<tr><td>${i+1}</td><td><strong>${sub.supplierName || '—'}</strong></td><td style="color:var(--muted);font-size:0.8rem;">${sub.date || '—'}</td>`;
+    items.forEach(it => {
+      const price = sub.prices?.[it.name];
+      total += parseFloat(price) || 0;
+      html += `<td>${price !== undefined && price !== '' ? '₱' + parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits:2,maximumFractionDigits:2}) : '<span style="color:var(--muted)">—</span>'}</td>`;
+    });
+    // custom items added by supplier
+    if (sub.customItems && sub.customItems.length > 0) {
+      const extras = sub.customItems.map(n => {
+        const p = sub.prices?.[n];
+        total += parseFloat(p) || 0;
+        return `<span style="font-size:0.78rem;color:var(--amber);">${n}: ${p !== undefined && p !== '' ? '₱'+parseFloat(p).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—'}</span>`;
+      }).join('<br>');
+      html += `<td colspan="1" style="font-size:0.78rem;">${extras}</td>`;
+    } else {
+      html += `<td style="color:var(--muted);font-size:0.78rem;">—</td>`;
+    }
+    html += `<td><strong>₱${total.toLocaleString('en-PH', {minimumFractionDigits:2,maximumFractionDigits:2})}</strong></td>`;
+    html += `<td><button class="admin-edit-link" onclick="deleteSubmission(${i})">Delete</button></td></tr>`;
+  });
+
+  html += '</tbody></table>';
+  area.innerHTML = html;
+  document.getElementById('sub-count').textContent = submissions.length + ' received';
+}
+
+function removeItem(i) {
+  items.splice(i, 1);
+  saveItems();
+  renderAdminView();
+}
+
+function openAddItem() {
+  openModal(`
+    <h3>Add Item</h3>
+    <p>Add a new item to the quotation form.</p>
+    <label class="field-label">Item Name</label>
+    <input type="text" id="new-item-name" placeholder="e.g. USB Flash Drive" style="margin-bottom:0.75rem;" />
+    <div class="modal-btns" style="margin-top:1rem;">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="doAddItem()">Add</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('new-item-name').focus(), 50);
+}
+
+function doAddItem() {
+  const name = document.getElementById('new-item-name').value.trim();
+  if (!name) return;
+  items.push({ name, qty: 1 });
+  saveItems();
+  closeModal();
+  renderAdminView();
+}
+
+function deleteSubmission(i) {
+  if (!confirm('Delete this submission?')) return;
+  submissions.splice(i, 1);
+  saveSubmissions();
+  renderSubmissionsTable();
+}
+
+function copyLink() {
+  const base = window.location.href.split('?')[0];
+  navigator.clipboard.writeText(base + '?role=supplier');
+  const btn = event.target;
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy link', 1500);
+}
+
+function exportCSV() {
+  if (submissions.length === 0) { alert('No submissions to export.'); return; }
+  let csv = ['Supplier/Company,Date,' + items.map(i => i.name).join(',') + ',Total'];
+  submissions.forEach(sub => {
+    let total = 0;
+    const row = [
+      (sub.supplierName || '').replace(/,/g,''),
+      (sub.date || '').replace(/,/g,''),
+    ];
+    items.forEach(it => {
+      const p = parseFloat(sub.prices?.[it.name]) || 0;
+      total += p;
+      row.push(p || '');
+    });
+    row.push(total.toFixed(2));
+    csv.push(row.join(','));
+  });
+  const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = 'quotations_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ──────────────────────────────────────────────
+//  SUPPLIER VIEW
+// ──────────────────────────────────────────────
+let supplierCustomItems = [];
+
+function renderSupplierView() {
+  const today = new Date(); document.getElementById('s-date').value = today.toISOString().slice(0,10);
+  const nameEl = document.getElementById('s-supplier-name');
+  nameEl.value = '';
+  supplierCustomItems = [];
+
+  const notice = document.getElementById('supplier-notice');
+  notice.style.display = 'none';
+
+  rebuildSupplierTable();
+}
+
+function rebuildSupplierTable() {
+  // Snapshot current price + qty values before rebuild
+  const savedPrices = {};
+  const savedQtys = {};
+  document.querySelectorAll('#supplier-items-body tr').forEach(tr => {
+    const priceInp = tr.querySelector('input[data-item]');
+    const qtyInp = tr.querySelector('input[data-qty]');
+    if (priceInp) savedPrices[priceInp.dataset.item] = priceInp.value;
+    if (qtyInp) savedQtys[qtyInp.dataset.qty] = qtyInp.value;
+  });
+
+  const allItems = [...items.map(i => ({ ...i, custom: false })), ...supplierCustomItems.map(i => ({ ...i, custom: true }))];
+  const tbody = document.getElementById('supplier-items-body');
+  tbody.innerHTML = allItems.map((item, idx) => {
+    const isCustom = item.custom;
+    const savedPrice = savedPrices[item.name] || '';
+    const savedQty = savedQtys[item.name] || item.qty || 1;
+    return `<tr data-custom="${isCustom}" data-idx="${idx}">
+      <td style="display:flex;align-items:center;gap:8px;">
+        <span>${item.name}</span>
+        ${isCustom ? `<span style="font-size:0.7rem;background:var(--amber-light);color:var(--amber);border-radius:999px;padding:0.1rem 0.5rem;">added</span>` : ''}
+      </td>
+      <td><input type="number" min="0" step="0.01" placeholder="0.00"
+        value="${savedPrice}"
+        data-item="${item.name}"
+        oninput="recalcTotal()" /></td>
+      <td style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+        <input type="number" min="1" step="1" value="${savedQty}"
+          data-qty="${item.name}"
+          style="width:52px;padding:0.3rem 0.4rem;font-size:0.85rem;text-align:center;" />
+        ${isCustom ? `<button onclick="removeSupplierItem(${idx - items.length})" style="background:none;border:none;cursor:pointer;color:var(--danger);font-size:1rem;line-height:1;padding:0 2px;" title="Remove">✕</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+  recalcTotal();
+}
+
+function addSupplierItem() {
+  const inp = document.getElementById('s-new-item-name');
+  const name = inp.value.trim();
+  if (!name) { inp.focus(); inp.style.borderColor = 'var(--danger)'; setTimeout(() => inp.style.borderColor = '', 1200); return; }
+  const exists = [...items, ...supplierCustomItems].some(i => i.name.toLowerCase() === name.toLowerCase());
+  if (exists) { inp.style.borderColor = 'var(--amber)'; setTimeout(() => inp.style.borderColor = '', 1200); return; }
+  supplierCustomItems.push({ name, qty: 1 });
+  inp.value = '';       // only clear the add-item input, nothing else
+  inp.focus();          // keep focus on add-item input for fast entry
+  rebuildSupplierTable();
+  document.getElementById('supplier-items-body').lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function removeSupplierItem(customIdx) {
+  supplierCustomItems.splice(customIdx, 1);
+  rebuildSupplierTable();
+}
+
+
+
+function clearSupplierForm() {
+  document.querySelectorAll('#supplier-items-body input[type="number"]').forEach(inp => { inp.value = ''; });
+  recalcTotal();
+}
+
+function recalcTotal() {
+  let total = 0;
+  document.querySelectorAll('#supplier-items-body input[type="number"]').forEach(inp => {
+    total += parseFloat(inp.value) || 0;
+  });
+  document.getElementById('supplier-total').textContent = '\u20b1' + total.toLocaleString('en-PH', { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+function submitQuote() {
+  const nameEl = document.getElementById('s-supplier-name');
+  const supplierName = nameEl.value.trim();
+  const date = document.getElementById('s-date').value;
+
+  if (!supplierName) {
+    nameEl.focus();
+    nameEl.style.borderColor = 'var(--danger)';
+    setTimeout(() => nameEl.style.borderColor = '', 1500);
+    return;
+  }
+
+  if (!date) {
+    const dateEl = document.getElementById('s-date');
+    dateEl.style.borderColor = 'var(--danger)';
+    setTimeout(() => dateEl.style.borderColor = '', 1500);
+    return;
+  }
+
+  const prices = {};
+  const qtys = {};
+  const customItemNames = [];
+  document.querySelectorAll('#supplier-items-body tr').forEach(tr => {
+    const priceInp = tr.querySelector('input[data-item]');
+    const qtyInp = tr.querySelector('input[data-qty]');
+    if (priceInp) prices[priceInp.dataset.item] = priceInp.value !== '' ? parseFloat(priceInp.value) : '';
+    if (qtyInp) qtys[qtyInp.dataset.qty] = parseInt(qtyInp.value) || 1;
+  });
+  supplierCustomItems.forEach(i => customItemNames.push(i.name));
+
+  const sub = { supplierName, date, prices, qtys, customItems: customItemNames, submittedAt: new Date().toISOString() };
+
+  // Save locally
+  submissions.push(sub);
+  editingSubIndex = submissions.length - 1;
+  saveSubmissions();
+
+  // Send to Google Sheets via hidden iframe form — most reliable way to bypass CORS
+    if (GOOGLE_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec') {
+    const form = document.getElementById('gs-form');
+    form.action = GOOGLE_SCRIPT_URL;
+    document.getElementById('gs-data-input').value = JSON.stringify(sub);
+    form.submit();
+  }
+
+  // Clear form
+  nameEl.value = '';
+  document.getElementById('s-new-item-name').value = '';
+  supplierCustomItems = [];
+  rebuildSupplierTable();
+  document.getElementById('s-date').value = new Date().toISOString().slice(0,10);
+
+  const notice = document.getElementById('supplier-notice');
+  notice.style.display = 'block';
+  notice.className = 'notice notice-green';
+  notice.textContent = '✓ Quote submitted successfully! Thank you.';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ──────────────────────────────────────────────
+//  AUTO-ROUTE via URL param
+// ──────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('role') === 'supplier') {
+    showSupplierLogin();
+  }
+});
+</script>
+<iframe name="hidden-iframe" style="display:none;"></iframe>
+<form id="gs-form" method="POST" target="hidden-iframe" style="display:none;">
+  <input type="hidden" name="data" id="gs-data-input" />
+</form>
+</body>
+</html>
