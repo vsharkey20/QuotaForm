@@ -477,7 +477,7 @@
 // ══════════════════════════════════════════════
 // Paste your Google Apps Script Web App URL below
 // Make sure your Apps Script uses e.parameter.data (FormData), not e.postData.contents
-const GOOGLE_SCRIPT_URL = 'GOOGLE_SCRIPT_URL';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec';
 
 // ── Default items (admin can add/remove) ──
 const DEFAULT_ITEMS = [
@@ -823,7 +823,7 @@ function submitQuote() {
   saveSubmissions();
 
   // Send to Google Sheets via hidden iframe form — most reliable way to bypass CORS
-  if (GOOGLE_SCRIPT_URL !== 'GOOGLE_SCRIPT_URL') {
+    if (GOOGLE_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec') {
     const form = document.getElementById('gs-form');
     form.action = GOOGLE_SCRIPT_URL;
     document.getElementById('gs-data-input').value = JSON.stringify(sub);
