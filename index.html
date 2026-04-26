@@ -477,7 +477,7 @@
 // ══════════════════════════════════════════════
 // Paste your Google Apps Script Web App URL below
 // Make sure your Apps Script uses e.parameter.data (FormData), not e.postData.contents
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec';
+const GOOGLE_SCRIPT_URL = 'GOOGLE_SCRIPT_URL';
 
 // ── Default items (admin can add/remove) ──
 const DEFAULT_ITEMS = [
@@ -737,7 +737,7 @@ function rebuildSupplierTable() {
         <span>${item.name}</span>
         ${isCustom ? `<span style="font-size:0.7rem;background:var(--amber-light);color:var(--amber);border-radius:999px;padding:0.1rem 0.5rem;">added</span>` : ''}
       </td>
-      <td><input type="number" min="0" step="0.01" placeholder="0.00"
+      <td><input type="number" min="0" step="0.01" placeholder=""
         value="${savedPrice}"
         data-item="${item.name}"
         oninput="recalcTotal()" /></td>
@@ -773,13 +773,13 @@ function removeSupplierItem(customIdx) {
 
 
 function clearSupplierForm() {
-  document.querySelectorAll('#supplier-items-body input[type="number"]').forEach(inp => { inp.value = ''; });
+  document.querySelectorAll('#supplier-items-body input[data-item]').forEach(inp => { inp.value = ''; });
   recalcTotal();
 }
 
 function recalcTotal() {
   let total = 0;
-  document.querySelectorAll('#supplier-items-body input[type="number"]').forEach(inp => {
+  document.querySelectorAll('#supplier-items-body input[data-item]').forEach(inp => {
     total += parseFloat(inp.value) || 0;
   });
   document.getElementById('supplier-total').textContent = '\u20b1' + total.toLocaleString('en-PH', { minimumFractionDigits:2, maximumFractionDigits:2 });
@@ -823,7 +823,7 @@ function submitQuote() {
   saveSubmissions();
 
   // Send to Google Sheets via hidden iframe form — most reliable way to bypass CORS
-    if (GOOGLE_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbxbKTiIciI42Mm-929q-eV-0Bx7thzu-R2qTcrxDvH4EC1O37o0bMXG_7tkhJBKC3te0g/exec') {
+  if (GOOGLE_SCRIPT_URL !== 'GOOGLE_SCRIPT_URL') {
     const form = document.getElementById('gs-form');
     form.action = GOOGLE_SCRIPT_URL;
     document.getElementById('gs-data-input').value = JSON.stringify(sub);
